@@ -17,6 +17,13 @@
 | Denah | `assets/img/denah/` (nama file harus tetap, misalnya `lantai-4.jpg`) |
 | Tenant | Bagian TENANT di `index.html`, logo di `assets/img/tenant/`. Ganti juga angka 30 di bagian PEMBUKA dan TENANT. |
 | Foto | `assets/img/` (format .webp, nama file tetap) |
+| Tambah foto galeri | Simpan foto di `assets/img/`, lalu salin satu baris `<li>` di bagian galeri (`id="strip"`) di `index.html`. Ganti nama file, ukuran, dan keterangannya. |
 | Warna | Bagian `:root` paling atas di `assets/css/style.css` |
 
-Kalau mengubah `style.css` atau `main.js`, naikkan angka `?v=2` di `index.html` (jadi `?v=3`, dan seterusnya) supaya pengunjung langsung melihat versi baru.
+Kalau mengubah `style.css` atau `main.js`, naikkan angka `?v=3` di `index.html` (jadi `?v=4`, dan seterusnya) supaya pengunjung langsung melihat versi baru.
+
+## Link khusus untuk dikirim ke calon penyewa
+Tambahkan tulisan ini di belakang alamat website, atau pakai tombol **Bagikan** di daftar unit:
+- `#lantai-2` sampai `#lantai-7`: langsung membuka lantai itu
+- `#unit-tersedia`: langsung membuka semua unit yang tersedia
+- `#semua-unit`: membuka semua unit, termasuk yang tersewa

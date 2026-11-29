@@ -16,7 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=2">
+  <link rel="stylesheet" href="assets/css/style.css?v=3">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Sutomo Tower Office Space", "telephone": "+6285360111818", "address": {"@type": "PostalAddress", "streetAddress": "Jl. Sutomo Ujung No. 28D", "addressLocality": "Medan Timur, Kota Medan", "addressRegion": "Sumatera Utara", "postalCode": "20235", "addressCountry": "ID"}}</script>
 </head>
 <body>
   <a class="skip" href="#unit">Langsung ke daftar unit</a>
@@ -47,7 +48,7 @@
         <h1>Kantor Anda di pusat Kota Medan.</h1>
         <p>Sutomo Tower menyewakan ruang kantor mulai 49 m² sampai satu lantai penuh, dengan keamanan 24 jam, WiFi, dan genset.</p>
         <div class="hero__cta">
-          <a href="#unit" class="btn btn--blue">Lihat unit tersedia</a>
+          <a href="#unit" class="btn btn--blue" data-view="free">Lihat unit tersedia</a>
           <a href="https://wa.me/6285360111818" class="btn btn--line js-wa">Jadwalkan survei</a>
         </div>
         <dl class="facts">
@@ -56,7 +57,7 @@
           <div><dt>Tenant</dt><dd>30</dd></div>
         </dl>
       </div>
-      <img class="hero__photo" src="assets/img/pintu-masuk.webp" width="1800" height="1317" fetchpriority="high" alt="Pintu masuk Sutomo Tower dengan papan nama di dinding marmer">
+      <div class="hero__frame"><img class="hero__photo" src="assets/img/pintu-masuk.webp" width="1800" height="1317" fetchpriority="high" alt="Pintu masuk Sutomo Tower dengan papan nama di dinding marmer"></div>
     </section>
 
     <!-- ============ TENTANG ============ -->
@@ -84,7 +85,14 @@
         <div class="picker">
           <div class="picker__side">
             <div class="tower" id="tower" role="group" aria-label="Pilih lantai"></div>
-            <button type="button" class="tower__all" id="allFloors" aria-pressed="false">Tampilkan semua lantai</button>
+            <div class="views">
+              <button type="button" data-view="free" aria-pressed="false">Semua yang tersedia</button>
+              <button type="button" data-view="all" aria-pressed="false">Semua unit</button>
+            </div>
+            <button type="button" class="plan js-zoom" id="planCard" hidden>
+              <img id="planImg" alt="" width="1075" height="1521">
+              <span><b id="planName"></b>Klik untuk memperbesar</span>
+            </button>
           </div>
           <div class="panel">
             <div class="panel__head">
@@ -92,9 +100,12 @@
                 <h3 id="panelTitle">Daftar unit</h3>
                 <p id="panelSub"></p>
               </div>
-              <button type="button" class="btn btn--outline btn--sm js-zoom" id="planBtn" hidden>Lihat denah</button>
+              <div class="panel__tools">
+                <button type="button" class="btn btn--outline btn--sm js-zoom" id="planBtn" hidden>Lihat denah</button>
+                <button type="button" class="btn btn--outline btn--sm" id="shareBtn">Bagikan</button>
+              </div>
             </div>
-            <label class="only"><input type="checkbox" id="onlyAvailable"> Hanya yang tersedia</label>
+            <p class="share-note" id="shareNote" role="status"></p>
             <ul class="rows" id="rows"></ul>
             <noscript><p>Daftar unit butuh JavaScript. Hubungi marketing di 0853-6011-1818 untuk info unit.</p></noscript>
           </div>
@@ -168,12 +179,21 @@
         </div>
       </div>
 
-      <div class="wrap gallery">
-        <button type="button" class="js-zoom g-1" data-src="assets/img/lounge-kursi.webp" data-title="Lounge dengan sofa dan tanaman"><img src="assets/img/lounge-kursi.webp" width="1600" height="906" loading="lazy" alt="Lounge dengan sofa dan tanaman"></button>
-        <button type="button" class="js-zoom g-2" data-src="assets/img/koridor-lt2.webp" data-title="Koridor lantai 2"><img src="assets/img/koridor-lt2.webp" width="1000" height="1767" loading="lazy" alt="Koridor lantai 2"></button>
-        <button type="button" class="js-zoom g-3" data-src="assets/img/lobby-lift.webp" data-title="Lobby dan lift"><img src="assets/img/lobby-lift.webp" width="1000" height="1767" loading="lazy" alt="Lobby dan lift"></button>
-        <button type="button" class="js-zoom g-4" data-src="assets/img/parkir.webp" data-title="Area parkir berkanopi untuk tamu"><img src="assets/img/parkir.webp" width="1600" height="684" loading="lazy" alt="Area parkir berkanopi untuk tamu"></button>
+      <div class="wrap strip__head">
+        <h3>Lihat suasananya</h3>
+        <div class="strip__nav">
+          <button type="button" id="stripPrev" aria-label="Foto sebelumnya">&#8592;</button>
+          <button type="button" id="stripNext" aria-label="Foto berikutnya">&#8594;</button>
+        </div>
       </div>
+      <!-- Tambah foto: salin satu baris <li>, lalu ganti nama file, ukuran, dan keterangannya -->
+      <ul class="strip" id="strip" tabindex="0" aria-label="Galeri foto Sutomo Tower">
+        <li><button type="button" class="js-zoom" data-src="assets/img/lounge-kursi.webp" data-title="Lounge dengan sofa dan tanaman"><img src="assets/img/lounge-kursi.webp" width="1600" height="906" loading="lazy" alt="Lounge dengan sofa dan tanaman"></button></li>
+        <li><button type="button" class="js-zoom" data-src="assets/img/koridor-lt2.webp" data-title="Koridor lantai 2"><img src="assets/img/koridor-lt2.webp" width="1000" height="1767" loading="lazy" alt="Koridor lantai 2"></button></li>
+        <li><button type="button" class="js-zoom" data-src="assets/img/lobby-lift.webp" data-title="Lobby dan lift"><img src="assets/img/lobby-lift.webp" width="1000" height="1767" loading="lazy" alt="Lobby dan lift"></button></li>
+        <li><button type="button" class="js-zoom" data-src="assets/img/lounge-luas.webp" data-title="Lounge dekat jendela"><img src="assets/img/lounge-luas.webp" width="1000" height="919" loading="lazy" alt="Lounge dekat jendela"></button></li>
+        <li><button type="button" class="js-zoom" data-src="assets/img/parkir.webp" data-title="Area parkir berkanopi untuk tamu"><img src="assets/img/parkir.webp" width="1600" height="684" loading="lazy" alt="Area parkir berkanopi untuk tamu"></button></li>
+      </ul>
     </section>
 
     <!-- ============ TENANT ============ -->
@@ -312,8 +332,13 @@
   <dialog class="zoom" id="zoom" aria-labelledby="zoomTitle">
     <div class="zoom__bar"><p id="zoomTitle"></p><button type="button" id="zoomClose">Tutup</button></div>
     <div class="zoom__body"><img id="zoomImg" alt=""></div>
+    <div class="zoom__nav" id="zoomNav" hidden>
+      <button type="button" id="zoomPrev">Sebelumnya</button>
+      <span id="zoomCount"></span>
+      <button type="button" id="zoomNext">Berikutnya</button>
+    </div>
   </dialog>
 
-  <script src="assets/js/main.js?v=2"></script>
+  <script src="assets/js/main.js?v=3"></script>
 </body>
 </html>

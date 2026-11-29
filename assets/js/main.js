@@ -75,7 +75,10 @@ const floors = [...new Set(UNITS.map((u) => u.floor))].sort((a, b) => b - a);
 const onFloor = (f) => UNITS.filter((u) => u.floor === f);
 const free = (list) => list.filter((u) => u.available).length;
 
-// Lantai yang terbuka pertama kali: yang paling banyak unit kosongnya
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Yang sedang dibuka: nomor lantai, "free" (semua yang tersedia), atau "all" (semua unit).
+// Awalnya lantai yang paling banyak unit kosongnya.
 let current = floors.reduce((best, f) => (free(onFloor(f)) > free(onFloor(best)) ? f : best), floors[0]);
 
 // Gedung: satu tombol per lantai, satu kotak per unit
@@ -93,44 +96,117 @@ const row = (u) => {
     ? `<a class="btn btn--blue btn--sm" href="${waLink(msg)}" target="_blank" rel="noopener" aria-label="Tanya ${unitTitle(u)} lewat WhatsApp">Tanya unit</a>`
     : `<span class="rented">Tersewa</span>`;
   return `<li class="row${u.available ? "" : " row--rented"}">
-    <div class="row__name"><b>${u.name}</b><span>${u.size} m²</span></div>
+    <div class="row__name"><b>${u.name}</b><span>${u.size} m²${typeof current === "string" && !u.fullFloor ? `, lantai ${u.floor}` : ""}</span></div>
     <div class="row__price"><b>${rupiah(u.rent)}<small>/tahun</small></b><span>Vendor fee ${rupiah(u.fee)}/bulan</span></div>
     ${action}</li>`;
 };
 
 const render = () => {
-  const all = current === "all";
-  const list = all ? [...UNITS] : onFloor(current);
-  list.sort((a, b) => (b.available - a.available) || (a.floor - b.floor) || a.name.localeCompare(b.name));
+  const single = typeof current === "number";
+  const list = (single ? onFloor(current) : current === "free" ? UNITS.filter((u) => u.available) : [...UNITS])
+    .sort((a, b) => (b.available - a.available) || (a.floor - b.floor) || a.name.localeCompare(b.name));
   const n = free(list);
-  const shown = $("onlyAvailable").checked ? list.filter((u) => u.available) : list;
 
-  $("panelTitle").textContent = all ? "Semua lantai" : `Lantai ${current}`;
-  $("panelSub").textContent = n ? `${n} dari ${list.length} unit tersedia` : `Semua ${list.length} unit sudah tersewa`;
-  $("rows").innerHTML = shown.length
-    ? shown.map(row).join("")
-    : `<li class="rows__empty">Belum ada unit tersedia di lantai ini. Coba pilih lantai lain.</li>`;
+  $("panelTitle").textContent = single ? `Lantai ${current}` : current === "free" ? "Semua yang tersedia" : "Semua unit";
+  $("panelSub").textContent = current === "free" ? `${n} unit siap disurvei`
+    : n ? `${n} dari ${list.length} unit tersedia` : `Semua ${list.length} unit sudah tersewa`;
+  $("rows").innerHTML = list.length ? list.map(row).join("")
+    : `<li class="rows__empty">Semua unit sedang tersewa. Hubungi marketing untuk info unit berikutnya.</li>`;
+  $("shareNote").textContent = "";
 
-  const plan = $("planBtn");
-  plan.hidden = all;
-  if (!all) {
-    plan.textContent = `Lihat denah lantai ${current}`;
-    plan.dataset.src = `assets/img/denah/lantai-${current}.jpg`;
-    plan.dataset.title = `Denah lantai ${current}`;
+  $("planBtn").hidden = $("planCard").hidden = !single;
+  if (single) {
+    const src = `assets/img/denah/lantai-${current}.jpg`, title = `Denah lantai ${current}`;
+    [$("planBtn"), $("planCard")].forEach((b) => { b.dataset.src = src; b.dataset.title = title; });
+    $("planImg").src = src;
+    $("planName").textContent = title;
   }
   document.querySelectorAll(".floor").forEach((b) =>
     b.setAttribute("aria-pressed", String(b.dataset.floor === String(current))));
-  $("allFloors").setAttribute("aria-pressed", String(all));
+  document.querySelectorAll(".views button").forEach((b) =>
+    b.setAttribute("aria-pressed", String(b.dataset.view === current)));
+};
+
+// Link khusus: #lantai-4, #unit-tersedia, atau #semua-unit
+const toHash = () => (current === "free" ? "#unit-tersedia" : current === "all" ? "#semua-unit" : `#lantai-${current}`);
+const fromHash = () => {
+  if (location.hash === "#unit-tersedia") return "free";
+  if (location.hash === "#semua-unit") return "all";
+  const m = location.hash.match(/^#lantai-(\d+)$/);
+  return m && floors.includes(Number(m[1])) ? Number(m[1]) : null;
+};
+const show = (view) => {
+  current = view;
+  render();
+  if (!calm) $("rows").animate(
+    [{ opacity: 0.2, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+    { duration: 260, easing: "cubic-bezier(.2,.7,.2,1)" });
+};
+// Di HP dan tablet daftar unit ada di bawah gedung, jadi layar diarahkan ke daftarnya
+const small = matchMedia("(max-width: 960px)");
+const listSpot = () => document.querySelector(small.matches ? ".panel" : ".picker");
+const revealList = () => { if (small.matches) listSpot().scrollIntoView({ behavior: calm ? "auto" : "smooth" }); };
+const openFromLink = async () => {
+  const view = fromHash();
+  if (view === null) return;
+  history.scrollRestoration = "manual";
+  show(view);
+  listSpot().scrollIntoView({ behavior: "instant" });
+  // Ulangi sekali setelah font siap, karena tinggi teks bisa berubah
+  if (document.fonts) {
+    const y = scrollY;
+    await document.fonts.ready;
+    if (Math.abs(scrollY - y) < 4) listSpot().scrollIntoView({ behavior: "instant" });
+  }
 };
 
 $("tower").addEventListener("click", (e) => {
   const b = e.target.closest(".floor");
-  if (b) { current = Number(b.dataset.floor); render(); }
+  if (b) { show(Number(b.dataset.floor)); history.replaceState(null, "", toHash()); revealList(); }
 });
-$("allFloors").addEventListener("click", () => { current = "all"; render(); });
-$("onlyAvailable").addEventListener("change", render);
+document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
+  show(b.dataset.view);
+  if (b.tagName === "BUTTON") { history.replaceState(null, "", toHash()); revealList(); }
+}));
+document.querySelector('.views [data-view="free"]').textContent = `Tersedia (${free(UNITS)})`;
+document.querySelector('.views [data-view="all"]').textContent = `Semua unit (${UNITS.length})`;
+
+// Bagikan: menu bagikan bawaan di HP, atau salin link di laptop
+$("shareBtn").addEventListener("click", async () => {
+  const url = location.href.split("#")[0] + toHash();
+  const title = `Sutomo Tower: ${$("panelTitle").textContent}`;
+  try {
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ title, url });
+    else { await navigator.clipboard.writeText(url); $("shareNote").textContent = "Link disalin. Tinggal tempel di chat."; }
+  } catch (err) {
+    if (err.name !== "AbortError") $("shareNote").textContent = `Salin link ini: ${url}`;
+  }
+});
+
 $("factAvailable").textContent = free(UNITS);
 render();
+window.addEventListener("hashchange", openFromLink);
+window.addEventListener("load", openFromLink);
+
+// Kotak unit yang tersedia menyala dari lantai bawah ke atas saat gedung terlihat
+if (!calm && "IntersectionObserver" in window) {
+  const tower = $("tower");
+  document.querySelectorAll(".floor").forEach((f, i) => f.style.setProperty("--d", `${(floors.length - 1 - i) * 110}ms`));
+  tower.classList.add("is-dark");
+  const lamp = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) { tower.classList.remove("is-dark"); lamp.disconnect(); }
+  }, { threshold: 0.35 });
+  lamp.observe(tower);
+}
+
+// Tandai menu sesuai bagian yang sedang dilihat
+if ("IntersectionObserver" in window) {
+  const spy = new IntersectionObserver((entries) => entries.forEach((e) => {
+    const link = document.querySelector(`.nav__links a[href="#${e.target.id}"]`);
+    if (e.isIntersecting) link.setAttribute("aria-current", "true"); else link.removeAttribute("aria-current");
+  }), { rootMargin: "-45% 0px -54% 0px" });
+  ["unit", "fasilitas", "tenant", "lokasi", "tanya"].forEach((id) => spy.observe($(id)));
+}
 
 // Semua tombol marketing menuju WhatsApp dengan pesan pembuka
 document.querySelectorAll(".js-wa").forEach((a) => {
@@ -149,17 +225,46 @@ toggle.addEventListener("click", () => setMenu(!nav.classList.contains("is-open"
 $("navLinks").addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
-// Popup denah dan foto
+// Galeri geser
+const strip = $("strip");
+const slide = (dir) => strip.scrollBy({ left: dir * strip.clientWidth * 0.7, behavior: calm ? "auto" : "smooth" });
+const stripEnds = () => {
+  $("stripPrev").disabled = strip.scrollLeft < 8;
+  $("stripNext").disabled = strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 8;
+};
+$("stripPrev").addEventListener("click", () => slide(-1));
+$("stripNext").addEventListener("click", () => slide(1));
+strip.addEventListener("scroll", stripEnds, { passive: true });
+window.addEventListener("resize", stripEnds);
+window.addEventListener("load", stripEnds);
+stripEnds();
+
+// Popup denah dan foto. Foto galeri bisa digeser dengan tombol atau panah keyboard.
 const zoom = $("zoom");
+const photos = [...strip.querySelectorAll(".js-zoom")];
+let photo = -1;
+const openZoom = (b) => {
+  photo = photos.indexOf(b);
+  $("zoomImg").src = b.dataset.src;
+  $("zoomImg").alt = b.dataset.title;
+  $("zoomTitle").textContent = b.dataset.title;
+  zoom.classList.toggle("zoom--photo", photo >= 0);
+  $("zoomNav").hidden = photo < 0;
+  $("zoomCount").textContent = `${photo + 1} dari ${photos.length}`;
+  if (!zoom.open) zoom.showModal();
+};
+const turn = (dir) => { if (photo >= 0) openZoom(photos[(photo + dir + photos.length) % photos.length]); };
 document.addEventListener("click", (e) => {
   const b = e.target.closest(".js-zoom");
-  if (b) {
-    $("zoomImg").src = b.dataset.src;
-    $("zoomImg").alt = b.dataset.title;
-    $("zoomTitle").textContent = b.dataset.title;
-    zoom.showModal();
-  } else if (e.target === zoom) zoom.close();
+  if (b) openZoom(b);
+  else if (e.target === zoom) zoom.close();
 });
 $("zoomClose").addEventListener("click", () => zoom.close());
+$("zoomPrev").addEventListener("click", () => turn(-1));
+$("zoomNext").addEventListener("click", () => turn(1));
+zoom.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") turn(-1);
+  if (e.key === "ArrowRight") turn(1);
+});
 
 $("year").textContent = new Date().getFullYear();
