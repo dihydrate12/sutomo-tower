@@ -12,7 +12,7 @@ const WA_MESSAGE = "Halo Marketing Sutomo Tower, saya tertarik untuk sewa kantor
 // 3) Daftar SEMUA unit (sumber: Pricelist November 2026).
 //    size = luas m², rent = sewa per tahun, fee = vendor fee per bulan.
 //    available: true  -> tombol "Tanya unit ini" ke WhatsApp
-//    available: false -> tombol abu-abu "Tersewa"
+//    available: false -> tulisan "Tersewa" (tidak bisa diklik)
 //    Kalau ada unit yang baru tersewa / kosong lagi, cukup ganti true/false-nya.
 const UNITS = [
   { name: "2A", floor: 2, size: 31, rent: 15500000, fee: 1550000, available: false },
@@ -67,117 +67,99 @@ const UNITS = [
 
 /* ===================== Jangan diubah di bawah ini ===================== */
 
+const $ = (id) => document.getElementById(id);
 const rupiah = (n) => "Rp" + n.toLocaleString("id-ID");
 const waLink = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
-const planOf = (u) => `assets/img/denah/lantai-${u.floor}.jpg`;
+const unitTitle = (u) => (u.fullFloor ? u.name : `Unit ${u.name}`);
+const floors = [...new Set(UNITS.map((u) => u.floor))].sort((a, b) => b - a);
+const onFloor = (f) => UNITS.filter((u) => u.floor === f);
+const free = (list) => list.filter((u) => u.available).length;
 
-// Render kartu unit: yang tersedia tampil duluan, lalu urut lantai & nama
-const unitsEl = document.getElementById("units");
-if (unitsEl) {
-  const sorted = [...UNITS].sort((a, b) =>
-    (b.available - a.available) || (a.floor - b.floor) || a.name.localeCompare(b.name));
-  unitsEl.innerHTML = sorted.map((u) => {
-    const title = u.fullFloor ? u.name : `Unit ${u.name}`;
-    const msg = `Halo Marketing Sutomo Tower, saya tertarik dengan ${title}. Apakah masih tersedia dan bisa dijadwalkan survei?`;
-    const cls = ["unit", "reveal"];
-    if (u.fullFloor && u.available) cls.push("unit--featured");
-    if (!u.available) cls.push("unit--rented");
-    const cta = u.available
-      ? `<a class="btn ${u.fullFloor ? "btn--primary" : "btn--dark"}" href="${waLink(msg)}" target="_blank" rel="noopener">Tanya unit ini</a>`
-      : `<span class="btn btn--rented" aria-disabled="true">Tersewa</span>`;
-    return `
-      <article class="${cls.join(" ")}" data-floor="${u.floor}" data-status="${u.available ? "available" : "rented"}">
-        ${u.fullFloor ? '<p class="unit__tag">Satu lantai penuh</p>' : ""}
-        <div class="unit__top">
-          <div>
-            <div class="unit__name">${u.name}</div>
-            <div class="unit__floor">${u.fullFloor ? "Semua tim dalam satu area" : "Lantai " + u.floor}</div>
-          </div>
-          <span class="unit__size">${u.size} m²</span>
-        </div>
-        <div class="unit__price">${rupiah(u.rent)} <small>/ tahun</small></div>
-        <div class="unit__fee">Vendor fee ${rupiah(u.fee)} / bulan</div>
-        <div class="unit__actions">
-          ${cta}
-          <button type="button" class="unit__plan js-plan" data-src="${planOf(u)}" data-title="Denah Lantai ${u.floor}">Lihat denah lantai ${u.floor}</button>
-        </div>
-      </article>`;
-  }).join("");
+// Lantai yang terbuka pertama kali: yang paling banyak unit kosongnya
+let current = floors.reduce((best, f) => (free(onFloor(f)) > free(onFloor(best)) ? f : best), floors[0]);
 
-  // Hitung jumlah unit di tombol filter status
-  const count = (s) => UNITS.filter((u) => s === "all" || (s === "available") === u.available).length;
-  document.querySelectorAll('[data-status-filter]').forEach((b) => {
-    const n = b.querySelector(".chip__n"); if (n) n.textContent = count(b.dataset.statusFilter);
-  });
-}
+// Gedung: satu tombol per lantai, satu kotak per unit
+$("tower").innerHTML = floors.map((f) => {
+  const list = onFloor(f), n = free(list);
+  const cells = list.map((u) => `<i class="cell${u.available ? " cell--ok" : ""}${u.fullFloor ? " cell--full" : ""}"></i>`).join("");
+  return `<button type="button" class="floor" data-floor="${f}" aria-label="Lantai ${f}, ${n ? n + " unit tersedia" : "penuh"}">
+    <b>${f}</b><span class="floor__cells" aria-hidden="true">${cells}</span>
+    <small>${n ? n + " tersedia" : "Penuh"}</small></button>`;
+}).join("");
 
-// Filter: status (semua/tersedia/tersewa) + lantai
-const state = { status: "all", floor: "all" };
-const applyFilters = () => {
-  let shown = 0;
-  document.querySelectorAll(".unit").forEach((card) => {
-    const ok = (state.status === "all" || card.dataset.status === state.status) &&
-               (state.floor === "all" || card.dataset.floor === state.floor);
-    card.classList.toggle("is-hidden", !ok);
-    if (ok) { shown++; card.classList.add("is-visible"); }
-  });
-  const empty = document.getElementById("unitsEmpty");
-  if (empty) empty.hidden = shown > 0;
+const row = (u) => {
+  const msg = `Halo Marketing Sutomo Tower, saya tertarik dengan ${unitTitle(u)}. Apakah masih tersedia dan bisa dijadwalkan survei?`;
+  const action = u.available
+    ? `<a class="btn btn--blue btn--sm" href="${waLink(msg)}" target="_blank" rel="noopener" aria-label="Tanya ${unitTitle(u)} lewat WhatsApp">Tanya unit</a>`
+    : `<span class="rented">Tersewa</span>`;
+  return `<li class="row${u.available ? "" : " row--rented"}">
+    <div class="row__name"><b>${u.name}</b><span>${u.size} m²</span></div>
+    <div class="row__price"><b>${rupiah(u.rent)}<small>/tahun</small></b><span>Vendor fee ${rupiah(u.fee)}/bulan</span></div>
+    ${action}</li>`;
 };
-document.querySelectorAll(".filters").forEach((group) => {
-  group.addEventListener("click", (e) => {
-    const chip = e.target.closest(".chip"); if (!chip) return;
-    group.querySelectorAll(".chip").forEach((c) => { c.classList.remove("is-active"); c.setAttribute("aria-pressed", "false"); });
-    chip.classList.add("is-active"); chip.setAttribute("aria-pressed", "true");
-    if (chip.dataset.statusFilter) state.status = chip.dataset.statusFilter;
-    if (chip.dataset.floorFilter) state.floor = chip.dataset.floorFilter;
-    applyFilters();
-  });
-});
 
-// Semua tombol marketing -> WhatsApp
+const render = () => {
+  const all = current === "all";
+  const list = all ? [...UNITS] : onFloor(current);
+  list.sort((a, b) => (b.available - a.available) || (a.floor - b.floor) || a.name.localeCompare(b.name));
+  const n = free(list);
+  const shown = $("onlyAvailable").checked ? list.filter((u) => u.available) : list;
+
+  $("panelTitle").textContent = all ? "Semua lantai" : `Lantai ${current}`;
+  $("panelSub").textContent = n ? `${n} dari ${list.length} unit tersedia` : `Semua ${list.length} unit sudah tersewa`;
+  $("rows").innerHTML = shown.length
+    ? shown.map(row).join("")
+    : `<li class="rows__empty">Belum ada unit tersedia di lantai ini. Coba pilih lantai lain.</li>`;
+
+  const plan = $("planBtn");
+  plan.hidden = all;
+  if (!all) {
+    plan.textContent = `Lihat denah lantai ${current}`;
+    plan.dataset.src = `assets/img/denah/lantai-${current}.jpg`;
+    plan.dataset.title = `Denah lantai ${current}`;
+  }
+  document.querySelectorAll(".floor").forEach((b) =>
+    b.setAttribute("aria-pressed", String(b.dataset.floor === String(current))));
+  $("allFloors").setAttribute("aria-pressed", String(all));
+};
+
+$("tower").addEventListener("click", (e) => {
+  const b = e.target.closest(".floor");
+  if (b) { current = Number(b.dataset.floor); render(); }
+});
+$("allFloors").addEventListener("click", () => { current = "all"; render(); });
+$("onlyAvailable").addEventListener("change", render);
+$("factAvailable").textContent = free(UNITS);
+render();
+
+// Semua tombol marketing menuju WhatsApp dengan pesan pembuka
 document.querySelectorAll(".js-wa").forEach((a) => {
   a.href = waLink(WA_MESSAGE);
   a.target = "_blank";
   a.rel = "noopener";
 });
 
-// Navbar: berubah putih saat scroll + menu HP
-const nav = document.getElementById("nav");
-const toggle = document.getElementById("navToggle");
-const onScroll = () => nav.classList.toggle("is-scrolled", window.scrollY > 40);
-onScroll();
-window.addEventListener("scroll", onScroll, { passive: true });
-toggle.addEventListener("click", () => {
-  const open = nav.classList.toggle("is-open");
-  toggle.setAttribute("aria-expanded", open);
-});
-document.querySelectorAll("#navLinks a").forEach((a) => a.addEventListener("click", () => {
-  nav.classList.remove("is-open");
-  toggle.setAttribute("aria-expanded", "false");
-}));
+// Menu HP
+const nav = $("nav"), toggle = $("navToggle");
+const setMenu = (open) => {
+  nav.classList.toggle("is-open", open);
+  toggle.setAttribute("aria-expanded", String(open));
+};
+toggle.addEventListener("click", () => setMenu(!nav.classList.contains("is-open")));
+$("navLinks").addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
-// Animasi muncul saat scroll
-document.querySelectorAll(".section__head, .about__text, .about__media, .facilities li, .tenant-floor, .pricing, .location__text, .location__map")
-  .forEach((el) => el.classList.add("reveal"));
-const io = new IntersectionObserver((entries) => {
-  entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); } });
-}, { threshold: 0.12 });
-document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-
-// Popup denah
-const lb = document.getElementById("lightbox");
-const lbImg = document.getElementById("lightboxImg");
-const closeLb = () => { lb.hidden = true; document.body.style.overflow = ""; };
+// Popup denah dan foto
+const zoom = $("zoom");
 document.addEventListener("click", (e) => {
-  const btn = e.target.closest(".js-plan");
-  if (btn) {
-    lbImg.src = btn.dataset.src; lbImg.alt = btn.dataset.title;
-    lb.hidden = false; document.body.style.overflow = "hidden";
-  } else if (e.target === lb || e.target.id === "lightboxClose") closeLb();
+  const b = e.target.closest(".js-zoom");
+  if (b) {
+    $("zoomImg").src = b.dataset.src;
+    $("zoomImg").alt = b.dataset.title;
+    $("zoomTitle").textContent = b.dataset.title;
+    zoom.showModal();
+  } else if (e.target === zoom) zoom.close();
 });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !lb.hidden) closeLb(); });
+$("zoomClose").addEventListener("click", () => zoom.close());
 
-// Ikon & tahun
-if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": 1.75 } });
-document.getElementById("year").textContent = new Date().getFullYear();
+$("year").textContent = new Date().getFullYear();

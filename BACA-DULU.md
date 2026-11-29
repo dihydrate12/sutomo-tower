@@ -1,20 +1,22 @@
-# Website Sutomo Tower — cara pakai
+# Website Sutomo Tower: cara pakai
 
 ## Upload ke Hostinger
 1. Buka hPanel Hostinger > **File Manager** > folder `public_html`.
-2. Upload **isi** folder `website` ini (index.html + folder assets). Jangan upload foldernya, tapi isinya.
-   Cara cepat: upload `sutomo-tower-website.zip`, klik kanan > Extract ke `public_html`.
-3. Buka domain lo. Selesai. Tidak perlu database atau server tambahan.
+2. Upload `sutomo-tower-website.zip`, klik kanan > **Extract** ke `public_html`. `index.html` harus ada langsung di dalam `public_html`.
+3. Buka domain lo. Tidak perlu database.
+4. Ubah alamat `og:image` di bagian atas `index.html` ke domain sendiri. Itu gambar yang muncul saat link dibagikan di WhatsApp.
 
-## Yang perlu diganti sebelum live
+## Yang sering diganti
 | Apa | Di mana |
 |---|---|
-| Nomor WhatsApp marketing | Sudah diisi 0853-6011-1818. Ganti di `assets/js/main.js` (`WA_NUMBER`) dan link `tel:` di `index.html` |
-| Daftar unit & harga | `assets/js/main.js` bagian `UNITS`: semua 48 unit Pricelist November 2026. Ganti `available: true/false` kalau status unit berubah. Denah per lantai di `assets/img/denah/` |
-| Logo | Sudah dipasang (dipotong dari gambar TV). Kalau ada file asli (PNG transparan), ganti `assets/img/mark-*.png` dan `logo-white.png` |
-| Logo tenant | Sudah dipasang dari gambar TV di `assets/img/tenant/`. Tambah/hapus di bagian Tenant `index.html` |
-| Link Instagram | Footer `index.html` (cari `GANTI: link Instagram`) |
-| Foto | Ganti file di `assets/img/` dengan nama yang sama, atau ubah nama file di `index.html` |
+| Unit tersewa / kosong lagi | `assets/js/main.js`, bagian `UNITS`: ganti `available: true` atau `false`. Gedung, jumlah unit, dan tombol ikut berubah sendiri. |
+| Harga unit | `assets/js/main.js`, bagian `UNITS` |
+| Sewa mulai, luas mulai, dan info lantai 7 | Tulisan di `index.html` (bagian PEMBUKA dan TANYA JAWAB). Ini tidak ikut berubah sendiri. |
+| Nomor marketing | `WA_NUMBER` di `assets/js/main.js`, lalu cari `6285360111818` dan `0853-6011-1818` di `index.html` |
+| Harga per m2 | Tabel di bagian UNIT & HARGA, `index.html` |
+| Denah | `assets/img/denah/` (nama file harus tetap, misalnya `lantai-4.jpg`) |
+| Tenant | Bagian TENANT di `index.html`, logo di `assets/img/tenant/`. Ganti juga angka 30 di bagian PEMBUKA dan TENANT. |
+| Foto | `assets/img/` (format .webp, nama file tetap) |
+| Warna | Bagian `:root` paling atas di `assets/css/style.css` |
 
-Cari kata **GANTI** di `index.html` untuk menemukan semua titik yang perlu diisi.
-Alamat sudah diisi dari Google Maps ("Sutomo Tower Office Space, Jl. Sutomo Ujung No.28 D"). Tolong cek ke klien.
+Kalau mengubah `style.css` atau `main.js`, naikkan angka `?v=2` di `index.html` (jadi `?v=3`, dan seterusnya) supaya pengunjung langsung melihat versi baru.
