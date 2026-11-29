@@ -248,7 +248,7 @@ h3 { font-size: 1.2rem; font-weight: 600; letter-spacing: -.01em; }
   .picker, .pricing, .steps, .loc, .faq { grid-template-columns: minmax(0, 1fr); }
   .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .hero__text { padding: 56px 24px; }
-  .hero__photo { height: auto; aspect-ratio: 16 / 10; }
+  .hero__photo { height: auto; aspect-ratio: 16 / 10; object-position: 62% 100%; }
   .is-open .nav__links { border-bottom: 1px solid rgba(255,255,255,.3); }
   .picker__side { position: static; }
   .panel { min-height: 0; }
