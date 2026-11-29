@@ -20,7 +20,7 @@
 | Tambah foto galeri | Simpan foto di `assets/img/`, lalu salin satu baris `<li>` di bagian galeri (`id="strip"`) di `index.html`. Ganti nama file, ukuran, dan keterangannya. |
 | Warna | Bagian `:root` paling atas di `assets/css/style.css` |
 
-Kalau mengubah `style.css` atau `main.js`, naikkan angka `?v=3` di `index.html` (jadi `?v=4`, dan seterusnya) supaya pengunjung langsung melihat versi baru.
+Kalau mengubah `style.css` atau `main.js`, naikkan angka `?v=` file itu di `index.html` (misalnya `?v=4` jadi `?v=5`) supaya pengunjung langsung melihat versi baru.
 
 ## Link khusus untuk dikirim ke calon penyewa
 Tambahkan tulisan ini di belakang alamat website, atau pakai tombol **Bagikan** di daftar unit:

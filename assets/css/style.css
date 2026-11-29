@@ -182,7 +182,7 @@ h3 { font-size: 1.2rem; font-weight: 600; letter-spacing: -.01em; }
 .pricing__side dd { color: var(--gray); }
 
 /* ---------- Fasilitas & galeri ---------- */
-.wide img { width: 100%; aspect-ratio: 21 / 9; border-radius: var(--r); object-fit: cover; object-position: 50% 62%; }
+.wide img { width: 100%; aspect-ratio: 21 / 9; border-radius: var(--r); object-fit: cover; object-position: 50% 72%; }
 .wide figcaption { margin-top: 10px; font-size: .9rem; color: var(--gray); }
 .fac { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 4vw, 64px); margin-top: clamp(32px, 4vw, 56px); }
 .fac h3 { font-size: 1.35rem; color: var(--blue); margin-bottom: 12px; }
