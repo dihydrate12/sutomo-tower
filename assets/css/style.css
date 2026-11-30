@@ -7,6 +7,7 @@
   --blue-dark: #005a91;
   --blue-light: #6fc0ee;
   --tint: #eef5fa;
+  --navy: #05234a; /* latar menu atas dan bagian pembuka */
   --black: #0a0d14;
   --ink: #18202b;
   --gray: #536070;
@@ -65,7 +66,7 @@ h3 { font-size: 1.2rem; font-weight: 600; letter-spacing: -.01em; }
 .btn--outline:hover { border-color: var(--blue); }
 
 /* ---------- Menu ---------- */
-.nav { position: sticky; top: 0; z-index: 50; background: var(--black); color: var(--white); }
+.nav { position: sticky; top: 0; z-index: 50; background: var(--navy); color: var(--white); }
 .nav__in { height: var(--nav); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 600; font-size: 1.1rem; white-space: nowrap; }
 .brand img { height: 36px; width: auto; }
@@ -84,7 +85,7 @@ h3 { font-size: 1.2rem; font-weight: 600; letter-spacing: -.01em; }
 .hero {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: min(calc(100vh - var(--nav)), 820px); min-height: min(calc(100svh - var(--nav)), 820px);
-  background: var(--black); color: rgba(255,255,255,.82);
+  background: var(--navy); color: rgba(255,255,255,.82);
 }
 .hero__text {
   display: flex; flex-direction: column; justify-content: center;
@@ -272,7 +273,7 @@ h3 { font-size: 1.2rem; font-weight: 600; letter-spacing: -.01em; }
   .nav__toggle { display: block; }
   .nav__links {
     position: absolute; inset: var(--nav) 0 auto; flex-direction: column; align-items: stretch; gap: 0;
-    padding: 8px 24px 24px; background: var(--black); visibility: hidden; opacity: 0; transition: opacity .18s, visibility .18s;
+    padding: 8px 24px 24px; background: var(--navy); visibility: hidden; opacity: 0; transition: opacity .18s, visibility .18s;
   }
   .nav__links a:not(.btn) { padding-block: 14px; border-bottom: 1px solid rgba(255,255,255,.14); font-size: 1.05rem; }
   .nav__links .btn { margin-top: 20px; }
