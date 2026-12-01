@@ -4,7 +4,7 @@
 1. Buka hPanel Hostinger > **File Manager** > folder `public_html`.
 2. Upload `sutomo-tower-website.zip`, klik kanan > **Extract** ke `public_html`. `index.html` harus ada langsung di dalam `public_html`.
 3. Buka domain lo. Tidak perlu database.
-4. Ubah alamat `og:image` di bagian atas `index.html` ke domain sendiri. Itu gambar yang muncul saat link dibagikan di WhatsApp.
+4. Alamat `canonical`, `og:url`, dan `og:image` di bagian atas `index.html` sudah memakai sutomotower.id. Ubah ketiganya kalau domainnya ganti.
 
 ## Yang sering diganti
 | Apa | Di mana |
