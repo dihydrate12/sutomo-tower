@@ -116,7 +116,7 @@ const render = () => {
 
   $("planBtn").hidden = $("planCard").hidden = !single;
   if (single) {
-    const src = `assets/img/denah/lantai-${current}.jpg`, title = `Denah lantai ${current}`;
+    const src = `assets/img/denah/lantai-${current}.webp`, title = `Denah lantai ${current}`;
     [$("planBtn"), $("planCard")].forEach((b) => { b.dataset.src = src; b.dataset.title = title; });
     $("planImg").src = src;
     $("planName").textContent = title;
