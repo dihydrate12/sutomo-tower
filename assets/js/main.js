@@ -267,4 +267,48 @@ zoom.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") turn(1);
 });
 
+// Menu atas dapat bayangan halus saat halaman di-scroll
+const navShadow = () => nav.classList.toggle("is-scrolled", scrollY > 8);
+navShadow();
+addEventListener("scroll", navShadow, { passive: true });
+
+// Bagian halaman muncul perlahan saat di-scroll, berurutan dalam satu kelompok
+const groups = [".head", ".about > img", ".about > div", ".panel", ".picker__side", ".pricing > div", ".wide", ".fac > div",
+  ".strip__head", ".directory picture", ".board__row", ".steps h2", ".steps li", ".loc > div", ".loc iframe",
+  ".near__group", ".faq h2", ".faq details", ".cta__in > *"];
+const items = [];
+groups.forEach((sel) => {
+  const list = document.querySelectorAll(sel);
+  list.forEach((el, i) => {
+    el.classList.add("rv");
+    if (el.matches("img, picture, iframe, .wide")) el.classList.add("rv--img");
+    el.style.setProperty("--rd", `${Math.min(i, 6) * 90}ms`);
+    items.push(el);
+  });
+});
+if (calm || !("IntersectionObserver" in window)) items.forEach((el) => el.classList.add("in"));
+else {
+  const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+  items.forEach((el) => seen.observe(el));
+}
+
+// Angka di bagian pembuka menghitung naik sekali saat halaman dibuka
+if (!calm) document.querySelectorAll(".facts dd").forEach((dd, i) => {
+  const node = [...dd.childNodes].find((n) => n.nodeType === 3 && /\d/.test(n.textContent));
+  if (!node) return;
+  const text = node.textContent, target = parseFloat(text.replace(/[^\d,]/g, "").replace(",", "."));
+  if (!target) return;
+  const decimals = text.includes(",") ? 1 : 0, start = performance.now() + 500 + i * 120, dur = 1200;
+  const fmt = (v) => text.replace(/[\d,]+/, v.toFixed(decimals).replace(".", ","));
+  node.textContent = fmt(0);
+  const tick = (now) => {
+    const t = Math.min(1, Math.max(0, (now - start) / dur)), k = 1 - Math.pow(1 - t, 3);
+    node.textContent = fmt(target * k);
+    if (t < 1) requestAnimationFrame(tick); else node.textContent = text;
+  };
+  requestAnimationFrame(tick);
+});
+
 $("year").textContent = new Date().getFullYear();
